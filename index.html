@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="LoopLab is a free browser music maker with 166 synthesized instruments. Click squares to write a song, then save or export it as WAV or MIDI. No sign-up, no installs.">
+  <title>LoopLab — Free Browser Music Maker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121725'/%3E%3Crect x='12' y='30' width='7' height='22' rx='3' fill='%23c6f54a'/%3E%3Crect x='23' y='18' width='7' height='34' rx='3' fill='%233dd6d0'/%3E%3Crect x='34' y='25' width='7' height='27' rx='3' fill='%23ff6fa5'/%3E%3Crect x='45' y='12' width='7' height='40' rx='3' fill='%23ffc857'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/picker.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#tracksSection">Skip to the tracks</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="LoopLab home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-text">Loop<span>Lab</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="badge" id="instrumentBadge">166 instruments</span>
+        <button class="btn btn-ghost btn-top" id="mySongsBtn" type="button" title="Open your saved songs">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16l-7-4-7 4z"/></svg>
+          <span>My Songs</span>
+          <span class="count-pill" id="savedCount">0</span>
+        </button>
+        <button class="btn btn-ghost btn-top btn-help" id="helpBtn" type="button" aria-label="Open help" title="How LoopLab works">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-copy">
+        <p class="eyebrow">Free browser music maker</p>
+        <h1>Make a song by clicking squares.</h1>
+        <p class="hero-sub">No sign-up. No downloads. Pick an instrument, click notes, and press Play.</p>
+      </div>
+      <div class="hero-chips" aria-hidden="true">
+        <span class="hero-chip"><b id="heroInstCount">166</b> instruments</span>
+        <span class="hero-chip"><b>20</b> drum sounds</span>
+        <span class="hero-chip"><b>4</b> free drum kits</span>
+      </div>
+    </section>
+
+    <section class="panel transport" aria-label="Playback controls">
+      <div class="transport-main">
+        <button class="btn btn-play" id="playBtn" type="button" title="Play or pause (Space)">
+          <span class="play-icon" id="playIcon" aria-hidden="true"></span>
+          <span id="playLabel">Play</span>
+        </button>
+        <button class="btn btn-stop" id="stopBtn" type="button" title="Stop and go back to the start">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>
+          <span>Stop</span>
+        </button>
+        <button class="btn btn-toggle is-on" id="loopBtn" type="button" aria-pressed="true" title="Repeat the song forever">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+          <span>Loop</span>
+        </button>
+      </div>
+
+      <div class="transport-readout" aria-label="Song time and position">
+        <div class="readout-main"><span id="timeNow">0:00.0</span><span class="readout-sep">/</span><span id="timeTotal">0:06.0</span></div>
+        <div class="readout-sub"><span id="barNow">Bar 1</span> of <span id="barTotal">4</span> <span class="dot-sep">·</span> <span id="playState">Ready</span></div>
+      </div>
+
+      <div class="transport-settings">
+        <label class="field tempo-field" for="tempoSlider">
+          <span class="field-label">Tempo</span>
+          <input id="tempoSlider" class="range range-lime" type="range" min="40" max="240" step="1" value="160" aria-label="Tempo in beats per minute">
+          <output id="tempoOut" for="tempoSlider">160 BPM</output>
+        </label>
+        <div class="field bars-field">
+          <span class="field-label" id="barsLabel">Bars</span>
+          <div class="stepper" role="group" aria-labelledby="barsLabel">
+            <button id="barsMinus" type="button" aria-label="Fewer bars" title="Fewer bars">−</button>
+            <output id="barsOut" aria-live="polite">4</output>
+            <button id="barsPlus" type="button" aria-label="More bars" title="More bars">+</button>
+          </div>
+        </div>
+        <div class="field grid-field">
+          <span class="field-label" id="gridLabel">Grid</span>
+          <div class="segmented" role="group" aria-labelledby="gridLabel">
+            <button id="grid8" type="button" data-grid="8" class="is-on" aria-pressed="true" title="Eighth notes">1/8</button>
+            <button id="grid16" type="button" data-grid="16" aria-pressed="false" title="Sixteenth notes">1/16</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel songbar" aria-label="Song controls">
+      <div class="song-name-wrap">
+        <label for="songName" class="sr-only">Song name</label>
+        <input id="songName" type="text" maxlength="40" placeholder="Song name" autocomplete="off" spellcheck="false" value="Bouncy D Minor (Demo)">
+        <span class="autosave" id="autosaveNote">Autosaves here</span>
+      </div>
+      <div class="song-actions">
+        <button class="btn btn-ghost" id="newSongBtn" type="button" title="Start a new blank song">+ New Song</button>
+        <button class="btn btn-primary-soft" id="saveBtn" type="button" title="Save this song in your browser">Save</button>
+        <button class="btn btn-ghost" id="exportWavBtn" type="button" title="Download this song as an audio file">Export WAV</button>
+        <button class="btn btn-ghost" id="exportMidiBtn" type="button" title="Download this song as a MIDI file">Export MIDI</button>
+      </div>
+    </section>
+
+    <section class="tracks-section" id="tracksSection" aria-labelledby="tracksTitle">
+      <div class="tracks-head">
+        <div>
+          <h2 id="tracksTitle">Tracks</h2>
+          <p id="tracksHint">Click a square to add a note. Click it again to take it away. Click an instrument name to change the sound.</p>
+        </div>
+        <button class="btn btn-add" id="addTrackBtn" type="button" title="Add a new track">+ Add track</button>
+      </div>
+      <div id="tracks" class="tracks"></div>
+      <div class="tracks-foot">
+        <button class="btn btn-add-wide" id="addTrackBtn2" type="button">+ Add another track</button>
+      </div>
+    </section>
+
+    <section class="tips-strip" aria-label="Quick tips">
+      <div class="tip"><span class="tip-icon">1</span><div><b>Click a square</b><span>It plays the note right away.</span></div></div>
+      <div class="tip"><span class="tip-icon">2</span><div><b>Change the sound</b><span>Click an instrument name and search 166 sounds.</span></div></div>
+      <div class="tip"><span class="tip-icon">3</span><div><b>Press Space</b><span>Play or pause. Press Stop to go back.</span></div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>LoopLab is free and runs entirely in your browser. Your songs stay in this browser.</p>
+    <p><a href="tests.html">Run the self-tests</a> <span class="dot-sep">·</span> <a href="https://github.com/isaacdasigma/looplab" target="_blank" rel="noopener">Source on GitHub</a></p>
+  </footer>
+
+  <!-- Instrument picker -->
+  <div class="modal-backdrop" id="instrumentModal" hidden>
+    <section class="modal modal-instruments" role="dialog" aria-modal="true" aria-labelledby="instModalTitle">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow" id="instModalEyebrow">Track 1</p>
+          <h2 id="instModalTitle">Pick an instrument</h2>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="instrumentModal" aria-label="Close instrument picker">×</button>
+      </header>
+      <div class="picker-search">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="instSearch" type="search" placeholder="Search sounds, like piano, bell, bass..." autocomplete="off" aria-label="Search instruments">
+        <button id="instSearchClear" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div class="family-chips" id="familyChips" role="group" aria-label="Filter by family"></div>
+      <p class="picker-count" id="pickerCount" aria-live="polite">Showing all 166 instruments</p>
+      <div class="picker-list" id="pickerList"></div>
+    </section>
+  </div>
+
+  <!-- Saved songs -->
+  <div class="modal-backdrop" id="songsModal" hidden>
+    <section class="modal modal-songs" role="dialog" aria-modal="true" aria-labelledby="songsTitle">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">This browser</p>
+          <h2 id="songsTitle">My Songs</h2>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="songsModal" aria-label="Close saved songs">×</button>
+      </header>
+      <p class="modal-note">Saved songs stay in this browser. Clearing browser data removes them. Use Export to keep a file.</p>
+      <div class="songs-actions">
+        <button class="btn btn-primary-soft" id="songsSaveBtn" type="button">Save current song</button>
+        <button class="btn btn-ghost" id="songsDemoBtn" type="button">Load demo song</button>
+      </div>
+      <div class="saved-list" id="savedList"></div>
+    </section>
+  </div>
+
+  <!-- Help -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <section class="modal modal-help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">Quick guide</p>
+          <h2 id="helpTitle">How LoopLab works</h2>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close="helpModal" aria-label="Close help">×</button>
+      </header>
+      <div class="help-body">
+        <section>
+          <h3>1. Add notes</h3>
+          <p>Each track is a grid. Columns are time, from left to right. Rows are notes, low at the bottom and high at the top. Click a square to add a note. Click the same square again to remove it. You hear the note as soon as you add it.</p>
+        </section>
+        <section>
+          <h3>2. Pick instruments</h3>
+          <p>Click the instrument name on a track. A picker opens with 166 instruments in 18 families. Search by name or pick a family at the top. Every sound is built in your browser, so there is nothing to download.</p>
+        </section>
+        <section>
+          <h3>3. Change the feel</h3>
+          <p>Drag the Tempo slider (40 to 240 BPM). Use <b>Bars</b> to make the song longer or shorter (1 to 8 bars). Use <b>Grid</b> to choose 1/8 or 1/16 notes. <b>M</b> mutes a track. <b>S</b> solos it. Use the − and + buttons to move a track down or up an octave.</p>
+        </section>
+        <section>
+          <h3>4. Drums</h3>
+          <p>A drum track has 20 rows: kick at the bottom, then snare, clap, hats, toms, cymbals, cowbell, shaker and more. Open the instrument picker to switch between four complete kits with the same rows.</p>
+        </section>
+        <section>
+          <h3>5. Play and loop</h3>
+          <p>Press <b>Play</b> or the <b>Space</b> bar to play or pause. <b>Stop</b> goes back to the start. Turn <b>Loop</b> on to repeat the song. The bright line on each grid shows where you are.</p>
+        </section>
+        <section>
+          <h3>6. Save your song</h3>
+          <p>Type a name and press <b>Save</b> to keep the song in <b>My Songs</b>. LoopLab also autosaves your work, so it comes back when you reopen the page. Open <b>My Songs</b> to load or delete songs, or to bring back the demo.</p>
+        </section>
+        <section>
+          <h3>7. Export</h3>
+          <p><b>Export WAV</b> turns the song you hear into an audio file for phones, videos and sharing. Muted tracks stay silent. <b>Export MIDI</b> writes all tracks into a MIDI file for music apps and games. Export can take a few seconds on slower laptops.</p>
+        </section>
+        <section>
+          <h3>Keyboard keys</h3>
+          <p><kbd>Space</kbd> play or pause <span class="dot-sep">·</span> <kbd>Esc</kbd> close a window, or stop when nothing is open</p>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <section class="modal modal-small" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirmCancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk" type="button">OK</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Busy overlay for exports -->
+  <div class="busy-overlay" id="busyOverlay" hidden>
+    <div class="busy-card" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <b id="busyTitle">Rendering your song...</b>
+      <span id="busyText">This can take a few seconds on slower laptops.</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">LoopLab needs JavaScript to make sound. Please turn on JavaScript and reload the page.</div>
+  </noscript>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/bank-keys.js"></script>
+  <script src="js/bank-band.js"></script>
+  <script src="js/bank-synth.js"></script>
+  <script src="js/bank-world.js"></script>
+  <script src="js/bank-drums.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/drums.js"></script>
+  <script src="js/wav.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/midi.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/app-render.js"></script>
+  <script src="js/app-ui.js"></script>
+</body>
+</html>
