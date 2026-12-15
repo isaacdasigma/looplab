@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <title>LoopLab Self-Tests</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121725'/%3E%3Crect x='12' y='30' width='7' height='22' rx='3' fill='%23c6f54a'/%3E%3Crect x='23' y='18' width='7' height='34' rx='3' fill='%233dd6d0'/%3E%3Crect x='34' y='25' width='7' height='27' rx='3' fill='%23ff6fa5'/%3E%3Crect x='45' y='12' width='7' height='40' rx='3' fill='%23ffc857'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <style>
+    .test-wrap { max-width: 980px; margin: 0 auto; padding: 26px 22px 50px; }
+    .test-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .test-top h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.03em; }
+    .test-top p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .test-top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    a.btn { text-decoration: none; }
+    .test-banner { padding: 15px 18px; border-radius: 16px; font-weight: 800; font-size: 16px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 8px; }
+    .test-banner.running { color: #ffd166; border-color: rgba(255, 209, 102, 0.35); background: rgba(255, 209, 102, 0.07); }
+    .test-banner.all-pass { color: var(--lime); border-color: var(--lime-line); background: rgba(198, 245, 74, 0.08); }
+    .test-banner.has-failures { color: #ff9b9b; border-color: rgba(255, 123, 123, 0.4); background: rgba(255, 123, 123, 0.08); }
+    .test-counts { color: var(--muted); font-size: 13px; margin: 0 2px 16px; }
+    .test-list { display: flex; flex-direction: column; gap: 8px; }
+    .test-row { display: flex; align-items: flex-start; gap: 11px; padding: 12px 13px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+    .test-badge { flex: none; min-width: 46px; padding: 4px 7px; border-radius: 8px; font-family: var(--mono); font-size: 11px; font-weight: 800; text-align: center; margin-top: 1px; }
+    .test-row.pass .test-badge { background: rgba(198, 245, 74, 0.14); color: var(--lime); }
+    .test-row.fail .test-badge { background: rgba(255, 123, 123, 0.16); color: #ff9b9b; }
+    .test-row.fail { border-color: rgba(255, 123, 123, 0.35); }
+    .test-body { flex: 1; min-width: 0; }
+    .test-name { font-size: 14px; font-weight: 700; }
+    .test-detail { margin-top: 3px; color: var(--muted); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+    .test-row.fail .test-detail { color: #ffb3b3; }
+    .test-ms { flex: none; color: var(--muted-2); font-family: var(--mono); font-size: 11px; margin-top: 3px; white-space: nowrap; }
+    .test-note { margin-top: 20px; padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .test-foot { margin-top: 18px; color: var(--muted-2); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    .test-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+    .test-foot a:hover { color: var(--lime); }
+    @media (max-width: 600px) {
+      .test-wrap { padding: 18px 12px 36px; }
+      .test-row { flex-wrap: wrap; }
+      .test-ms { margin-left: 57px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Back to LoopLab">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-text">Loop<span>Lab</span></span>
+      </a>
+      <div class="topbar-right"><a class="btn btn-ghost btn-top" href="./">Back to the music maker</a></div>
+    </div>
+  </header>
+
+  <main class="test-wrap">
+    <div class="test-top">
+      <div>
+        <p class="eyebrow">Self-tests</p>
+        <h1>Does LoopLab work?</h1>
+        <p>These checks build real sounds offline, write a real MIDI file, encode a real WAV, and count the instruments.</p>
+      </div>
+      <div class="test-top-actions">
+        <button class="btn btn-primary-soft" id="rerunTests" type="button">Run tests again</button>
+        <a class="btn btn-ghost" href="./">Open LoopLab</a>
+      </div>
+    </div>
+
+    <div class="test-banner running" id="testBanner" role="status" aria-live="polite">Running tests…</div>
+    <p class="test-counts" id="testCounts">Loading…</p>
+    <div class="test-list" id="testList"></div>
+
+    <div class="test-note">
+      <b>What is checked:</b> instrument count and distinct parameters, every family, drum kit rows, the demo and blank songs,
+      the MIDI header and track lengths, the WAV header, the audio graph for all instruments and drum voices, the effect chain,
+      timing math, and a full offline render of the demo song. This page does not test speakers or headphones, so it cannot
+      tell you how the sounds feel to your ears.
+    </div>
+    <div class="test-foot">
+      <a href="./">LoopLab</a>
+      <a href="https://github.com/isaacdasigma/looplab" target="_blank" rel="noopener">Source on GitHub</a>
+    </div>
+  </main>
+
+  <script src="js/instruments.js"></script>
+  <script src="js/bank-keys.js"></script>
+  <script src="js/bank-band.js"></script>
+  <script src="js/bank-synth.js"></script>
+  <script src="js/bank-world.js"></script>
+  <script src="js/bank-drums.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/drums.js"></script>
+  <script src="js/wav.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/midi.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/tests.js"></script>
+</body>
+</html>
