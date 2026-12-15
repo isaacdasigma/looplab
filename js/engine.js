@@ -151,11 +151,11 @@
         if (!isAudible(track, song)) continue;
         const inst = B.get(track.inst);
         const bus = this.buses.get(track.id);
-        if (!inst || !bus || !bus.busy) continue;
+        if (!inst || !bus) continue;
         for (let n = 0; n < track.notes.length; n++) {
           const note = track.notes[n];
           if (note[0] !== step) continue;
-          const voice = S.playNote(this.ctx, bus.busy.input, inst, note[1], when, dur, 1);
+          const voice = S.playNote(this.ctx, bus.fx.input, inst, note[1], when, dur, 1);
           if (voice) {
             const tail = inst.kind === 'drums' ? 1.6 : (inst.amp ? inst.amp.r + (inst.min || 0) + 0.4 : 2);
             this._active.push({ voice: voice, end: when + dur + tail });
