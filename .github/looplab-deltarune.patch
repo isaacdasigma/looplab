@@ -1,0 +1,88 @@
+diff --git a/README.md b/README.md
+index 1afbad5..8a837db 100644
+--- a/README.md
++++ b/README.md
+@@ -22,6 +22,16 @@ The name LoopLab is easy to rename: change the brand text in `index.html` and th
+ - **Phone friendly.** One column, large tap targets, full-screen picker, and horizontally scrolling grids. Octave −/+ buttons help you move a grid lower or higher. Drum tracks use fixed drum rows instead.
+ - **Keyboard shortcuts.** Press **Space** to play or pause (when you are not typing in a field or pressing a button). Press **Esc** to close a window, or to stop when no window is open. Press **Enter** in the song name field to save.
+ 
++## Deltarune-ish (featured song)
++
++LoopLab includes a full D-minor tune built from LoopLab's own instruments: **Sunny Square Lead**, **Tine Electric Piano**, **Roundabout Synth Bass**, **Studio Drum Kit**, and **Sparkle Glockenspiel**. It plays at 160 BPM on the 1/8 grid.
++
++- [Download the WAV](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.wav): 16 bars, 25.1 seconds, 16-bit stereo PCM at 44.1 kHz, 4.4 MB. LoopLab's offline renderer made it with the same instruments and effects as **Export WAV**.
++- [Download the MIDI](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.mid): format 1, 8 tracks, 650 notes, 480 PPQ.
++- [Open the song data](songs/deltarune-ish.json): 8-bar loop, 5 tracks, 293 notes. Press **Load Deltarune-ish** on the page to edit it in LoopLab.
++
++The audio and MIDI play the 8-bar loop twice for 16 bars. In bars 9-16 the bell is a little louder and an octave-up lead doubles the melody. The JSON keeps the 8-bar loop so it fits LoopLab's 8-bar editor. A few notes sit just above or below the default 16-row grid because the rows are octave-aligned. The octave −/+ buttons move the view so you can edit them, and every note still plays.
++
+ ## Instrument count
+ 
+ **166 instruments** in total:
+@@ -114,6 +124,7 @@ js/app.js           Shared state, storage, transport helpers
+ js/app-render.js    Track cards, canvas drawing, picker list, saved list
+ js/app-ui.js        Events, dialogs, saving, exporting, startup
+ js/tests.js         Self-tests
++songs/              Deltarune-ish WAV, MIDI and LoopLab song JSON
+ ```
+ 
+ ## Renaming LoopLab
+diff --git a/css/style.css b/css/style.css
+index 62d8220..5d2de01 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -194,6 +194,20 @@ main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 34px; }
+   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+ }
+ 
++/* ---------- Featured song ---------- */
++.featured {
++  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px;
++  flex-wrap: wrap; padding: 13px 16px; margin-bottom: 12px;
++}
++.featured-copy { min-width: 0; }
++.featured-copy .eyebrow { margin-bottom: 3px; }
++.featured-copy h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
++.featured-copy p:last-child { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
++.featured-actions { display: flex; flex-wrap: wrap; gap: 8px; }
++.featured-actions .btn { height: 40px; padding: 0 13px; font-size: 13px; text-decoration: none; }
++.featured-actions .btn-wav { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
++.featured-actions .btn-wav:hover { background: #d6ff6c; border-color: transparent; }
++
+ /* ---------- Transport ---------- */
+ .transport {
+   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+@@ -463,6 +477,13 @@ main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 34px; }
+   .hero h1 { font-size: 27px; line-height: 1.12; }
+   .hero-sub { margin-top: 6px; font-size: 13.5px; }
+ 
++  .featured { padding: 11px 12px; border-radius: 16px; gap: 10px; }
++  .featured-copy h2 { font-size: 17px; }
++  .featured-copy p:last-child { font-size: 12px; }
++  .featured-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 7px; }
++  .featured-actions .btn { height: 44px; font-size: 13px; padding: 0 8px; }
++  #loadDeltaruneBtn { grid-column: 1 / -1; }
++
+   .transport { padding: 12px; gap: 10px 12px; border-radius: 16px; }
+   .transport-main { gap: 6px; flex: 1 1 auto; }
+   .btn-play { height: 48px; padding: 0 17px; font-size: 15.5px; }
+@@ -45,6 +45,19 @@
+       </div>
+     </section>
+ 
++    <section class="panel featured" aria-labelledby="featuredTitle">
++      <div class="featured-copy">
++        <p class="eyebrow">Featured song</p>
++        <h2 id="featuredTitle">Deltarune-ish</h2>
++        <p>D minor · 160 BPM · 5 tracks · 8-bar loop (audio and MIDI play 16 bars)</p>
++      </div>
++      <div class="featured-actions">
++        <a class="btn btn-wav" href="songs/deltarune-ish.wav" download aria-label="Download Deltarune-ish WAV audio">Download WAV</a>
++        <a class="btn btn-ghost" href="songs/deltarune-ish.mid" download aria-label="Download Deltarune-ish MIDI">Download MIDI</a>
++        <button class="btn btn-primary-soft" id="loadDeltaruneBtn" type="button" title="Open the Deltarune-ish loop in LoopLab">Load Deltarune-ish</button>
++      </div>
++    </section>
++
+     <section class="panel transport" aria-label="Playback controls">
+       <div class="transport-main">
+         <button class="btn btn-play" id="playBtn" type="button" title="Play or pause (Space)">
