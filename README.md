@@ -22,6 +22,16 @@ The name LoopLab is easy to rename: change the brand text in `index.html` and th
 - **Phone friendly.** One column, large tap targets, full-screen picker, and horizontally scrolling grids. Octave −/+ buttons help you move a grid lower or higher. Drum tracks use fixed drum rows instead.
 - **Keyboard shortcuts.** Press **Space** to play or pause (when you are not typing in a field or pressing a button). Press **Esc** to close a window, or to stop when no window is open. Press **Enter** in the song name field to save.
 
+## Deltarune-ish (featured song)
+
+LoopLab includes a full D-minor tune built from LoopLab's own instruments: **Sunny Square Lead**, **Tine Electric Piano**, **Roundabout Synth Bass**, **Studio Drum Kit**, and **Sparkle Glockenspiel**. It plays at 160 BPM on the 1/8 grid.
+
+- [Download the WAV](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.wav): 16 bars, 25.1 seconds, 16-bit stereo PCM at 44.1 kHz, 4.4 MB. LoopLab's offline renderer made it with the same instruments and effects as **Export WAV**.
+- [Download the MIDI](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.mid): format 1, 8 tracks, 650 notes, 480 PPQ.
+- [Open the song data](songs/deltarune-ish.json): 8-bar loop, 5 tracks, 293 notes. Press **Load Deltarune-ish** on the page to edit it in LoopLab.
+
+The audio and MIDI play the 8-bar loop twice for 16 bars. In bars 9-16 the bell is a little louder and an octave-up lead doubles the melody. The JSON keeps the 8-bar loop so it fits LoopLab's 8-bar editor. A few notes sit just above or below the default 16-row grid because the rows are octave-aligned. The octave −/+ buttons move the view so you can edit them, and every note still plays.
+
 ## Instrument count
 
 **166 instruments** in total:
@@ -114,6 +124,7 @@ js/app.js           Shared state, storage, transport helpers
 js/app-render.js    Track cards, canvas drawing, picker list, saved list
 js/app-ui.js        Events, dialogs, saving, exporting, startup
 js/tests.js         Self-tests
+songs/              Deltarune-ish WAV, MIDI and LoopLab song JSON
 ```
 
 ## Renaming LoopLab

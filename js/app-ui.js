@@ -16,7 +16,7 @@
         playBtn: $('playBtn'), playIcon: $('playIcon'), playLabel: $('playLabel'), stopBtn: $('stopBtn'), loopBtn: $('loopBtn'),
         tempoSlider: $('tempoSlider'), tempoOut: $('tempoOut'), barsMinus: $('barsMinus'), barsPlus: $('barsPlus'), barsOut: $('barsOut'),
         grid8: $('grid8'), grid16: $('grid16'), timeNow: $('timeNow'), timeTotal: $('timeTotal'), barNow: $('barNow'), barTotal: $('barTotal'), playState: $('playState'),
-        songName: $('songName'), newSongBtn: $('newSongBtn'), saveBtn: $('saveBtn'), exportWavBtn: $('exportWavBtn'), exportMidiBtn: $('exportMidiBtn'),
+        songName: $('songName'), newSongBtn: $('newSongBtn'), saveBtn: $('saveBtn'), exportWavBtn: $('exportWavBtn'), exportMidiBtn: $('exportMidiBtn'), loadDeltaruneBtn: $('loadDeltaruneBtn'),
         mySongsBtn: $('mySongsBtn'), helpBtn: $('helpBtn'), addTrackBtn: $('addTrackBtn'), addTrackBtn2: $('addTrackBtn2'),
         instrumentModal: $('instrumentModal'), instModalEyebrow: $('instModalEyebrow'), instModalTitle: $('instModalTitle'),
         instSearch: $('instSearch'), instSearchClear: $('instSearchClear'), familyChips: $('familyChips'), pickerCount: $('pickerCount'), pickerList: $('pickerList'),
@@ -136,6 +136,7 @@
         if (this.saveCurrent()) this.renderSavedList();
       });
       this.el.songsDemoBtn.addEventListener('click', () => this.askLoadDemo());
+      this.el.loadDeltaruneBtn.addEventListener('click', () => this.askLoadDeltarune());
       this.el.savedList.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (btn) this.onSavedAction(btn);
@@ -374,6 +375,37 @@
         });
       } else {
         run();
+      }
+    },
+
+    askLoadDeltarune() {
+      const run = () => this.loadDeltarune();
+      const hasNotes = this.song.tracks.some(function (t) { return t.notes.length > 0; });
+      if (hasNotes) {
+        this.confirmDialog({
+          title: 'Load Deltarune-ish?',
+          text: 'This replaces the song you are working on. Saved songs in My Songs stay safe.',
+          okLabel: 'Load song', danger: true,
+          onOk: run
+        });
+      } else {
+        run();
+      }
+    },
+
+    async loadDeltarune() {
+      const btn = this.el.loadDeltaruneBtn;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('songs/deltarune-ish.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        this.loadSongObject(raw, 'Loaded “Deltarune-ish”. Press Play.');
+      } catch (err) {
+        console.error('Deltarune-ish load failed', err);
+        this.toast('Deltarune-ish could not load. Check your connection and try again.');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     },
 

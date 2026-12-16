@@ -194,6 +194,20 @@ main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 34px; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
+/* ---------- Featured song ---------- */
+.featured {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px;
+  flex-wrap: wrap; padding: 13px 16px; margin-bottom: 12px;
+}
+.featured-copy { min-width: 0; }
+.featured-copy .eyebrow { margin-bottom: 3px; }
+.featured-copy h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.featured-copy p:last-child { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+.featured-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.featured-actions .btn { height: 40px; padding: 0 13px; font-size: 13px; text-decoration: none; }
+.featured-actions .btn-wav { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
+.featured-actions .btn-wav:hover { background: #d6ff6c; border-color: transparent; }
+
 /* ---------- Transport ---------- */
 .transport {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
@@ -462,6 +476,13 @@ main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 34px; }
   .hero { margin: 2px 0 13px; }
   .hero h1 { font-size: 27px; line-height: 1.12; }
   .hero-sub { margin-top: 6px; font-size: 13.5px; }
+
+  .featured { padding: 11px 12px; border-radius: 16px; gap: 10px; }
+  .featured-copy h2 { font-size: 17px; }
+  .featured-copy p:last-child { font-size: 12px; }
+  .featured-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 7px; }
+  .featured-actions .btn { height: 44px; font-size: 13px; padding: 0 8px; }
+  #loadDeltaruneBtn { grid-column: 1 / -1; }
 
   .transport { padding: 12px; gap: 10px 12px; border-radius: 16px; }
   .transport-main { gap: 6px; flex: 1 1 auto; }
