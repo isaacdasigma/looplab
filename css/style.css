@@ -207,6 +207,9 @@ main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 34px; }
 .featured-actions .btn { height: 40px; padding: 0 13px; font-size: 13px; text-decoration: none; }
 .featured-actions .btn-wav { background: var(--lime); color: var(--lime-ink); border-color: transparent; }
 .featured-actions .btn-wav:hover { background: #d6ff6c; border-color: transparent; }
+.featured.featured-short { padding-top: 11px; padding-bottom: 11px; }
+.featured.featured-short .eyebrow { color: var(--muted); }
+.featured.featured-short h2 { font-size: 16px; }
 
 /* ---------- Transport ---------- */
 .transport {

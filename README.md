@@ -22,15 +22,25 @@ The name LoopLab is easy to rename: change the brand text in `index.html` and th
 - **Phone friendly.** One column, large tap targets, full-screen picker, and horizontally scrolling grids. Octave −/+ buttons help you move a grid lower or higher. Drum tracks use fixed drum rows instead.
 - **Keyboard shortcuts.** Press **Space** to play or pause (when you are not typing in a field or pressing a button). Press **Esc** to close a window, or to stop when no window is open. Press **Enter** in the song name field to save.
 
-## Deltarune-ish (featured song)
+## Deltarune-ish (featured songs)
 
 LoopLab includes a full D-minor tune built from LoopLab's own instruments: **Sunny Square Lead**, **Tine Electric Piano**, **Roundabout Synth Bass**, **Studio Drum Kit**, and **Sparkle Glockenspiel**. It plays at 160 BPM on the 1/8 grid.
 
-- [Download the WAV](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.wav): 16 bars, 25.1 seconds, 16-bit stereo PCM at 44.1 kHz, 4.4 MB. LoopLab's offline renderer made it with the same instruments and effects as **Export WAV**.
-- [Download the MIDI](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.mid): format 1, 8 tracks, 650 notes, 480 PPQ.
-- [Open the song data](songs/deltarune-ish.json): 8-bar loop, 5 tracks, 293 notes. Press **Load Deltarune-ish** on the page to edit it in LoopLab.
+### Deltarune-ish (Full, 2:00)
 
-The audio and MIDI play the 8-bar loop twice for 16 bars. In bars 9-16 the bell is a little louder and an octave-up lead doubles the melody. The JSON keeps the 8-bar loop so it fits LoopLab's 8-bar editor. A few notes sit just above or below the default 16-row grid because the rows are octave-aligned. The octave −/+ buttons move the view so you can edit them, and every note still plays.
+- [Download the full WAV](https://isaacdasigma.github.io/looplab/songs/deltarune-ish-full.wav): 80 bars, about 121 seconds (120 seconds of music plus a short tail), 16-bit stereo PCM at 44.1 kHz, about 21.3 MB. LoopLab's offline renderer made it with the same instruments and effects as **Export WAV**.
+- [Download the full MIDI](https://isaacdasigma.github.io/looplab/songs/deltarune-ish-full.mid): format 1, 12 tracks (tempo plus 11 parts), 2,671 notes, 480 PPQ. The last note ends at 120 seconds.
+- **Arrangement:** 1-8 Intro (A chords, bass, quiet hats, bell, soft lead from bar 5), 9-24 A1 (the approved 8-bar loop twice), 25-40 B (Bb | C | Dm | A7, 16 bars), 41-48 Bridge (sustained electric piano chords, no drums or bass, bell on every bar, sparse lead; the instruments add echo and reverb), 49-64 A2 (the loop twice with octave-up lead, full drums and louder bell), 65-72 B2 (octave-up lead, kick on every beat in bars 69-72, snare fill in bar 72), 73-80 Outro (lead plays A melody in bars 73-77, chords only in bars 78-79, held Dm chord with bell in bar 80, fade over bars 79-80 and a short tail).
+- **Mix:** the same balance as the short version: lead 72, chords 48, bass 57, drums 60, bell 22 (32 in A2), octave lead 32. Soft intro lead, quiet intro hats, and bridge chords and lead use lower-volume copies of the same five instruments.
+- **No full JSON:** LoopLab's editor and song saver support 1 to 8 bars, so the 80-bar arrangement cannot be saved or loaded in the editor. The 8-bar short JSON stays at `songs/deltarune-ish.json`. The full render uses optional per-note lengths (a third number, in steps) and an optional `fadeOut` time range in the offline renderer and MIDI writer; normal 8-bar songs work as before.
+
+### Deltarune-ish (Short)
+
+- [Download the short WAV](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.wav): 16 bars, 25.1 seconds, 16-bit stereo PCM at 44.1 kHz, 4.4 MB.
+- [Download the short MIDI](https://isaacdasigma.github.io/looplab/songs/deltarune-ish.mid): format 1, 8 tracks, 650 notes, 480 PPQ.
+- [Open the short song data](songs/deltarune-ish.json): 8-bar loop, 5 tracks, 293 notes. Press **Load Short** on the page to edit it in LoopLab.
+
+The short audio and MIDI play the 8-bar loop twice for 16 bars. In bars 9-16 the bell is a little louder and an octave-up lead doubles the melody. The JSON keeps the 8-bar loop so it fits LoopLab's 8-bar editor. A few notes sit just above or below the default 16-row grid because the rows are octave-aligned. The octave −/+ buttons move the view so you can edit them, and every note still plays.
 
 ## Instrument count
 
@@ -124,7 +134,7 @@ js/app.js           Shared state, storage, transport helpers
 js/app-render.js    Track cards, canvas drawing, picker list, saved list
 js/app-ui.js        Events, dialogs, saving, exporting, startup
 js/tests.js         Self-tests
-songs/              Deltarune-ish WAV, MIDI and LoopLab song JSON
+songs/              Deltarune-ish full and short WAV/MIDI, plus the short LoopLab JSON
 ```
 
 ## Renaming LoopLab

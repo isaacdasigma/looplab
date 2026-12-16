@@ -11,6 +11,10 @@
   function stepDur(song) { return 60 / song.bpm / stepsPerBeat(song); }
   function songDuration(song) { return totalSteps(song) * stepDur(song); }
   function trackGain(vol) { return Math.pow(S.clamp(vol / 100, 0, 1), 1.35) * 0.8; }
+  function noteDurationSteps(note) {
+    const d = note && note.length > 2 ? Number(note[2]) : 1;
+    return isFinite(d) && d > 0 ? d : 1;
+  }
   function isAudible(track, song) {
     return !track.muted && (!song.tracks.some(function (t) { return t.solo; }) || !!track.solo);
   }
@@ -155,10 +159,11 @@
         for (let n = 0; n < track.notes.length; n++) {
           const note = track.notes[n];
           if (note[0] !== step) continue;
-          const voice = S.playNote(this.ctx, bus.fx.input, inst, note[1], when, dur, 1);
+          const hold = dur * noteDurationSteps(note);
+          const voice = S.playNote(this.ctx, bus.fx.input, inst, note[1], when, hold, 1);
           if (voice) {
             const tail = inst.kind === 'drums' ? 1.6 : (inst.amp ? inst.amp.r + (inst.min || 0) + 0.4 : 2);
-            this._active.push({ voice: voice, end: when + dur + tail });
+            this._active.push({ voice: voice, end: when + hold + tail });
           }
         }
       }
@@ -329,7 +334,8 @@
           for (let n = 0; n < ch.track.notes.length; n++) {
             const note = ch.track.notes[n];
             if (note[0] !== step) continue;
-            S.playNote(ctx, ch.fx.input, ch.inst, note[1], when, stepD, 1);
+            const hold = stepD * noteDurationSteps(note);
+            S.playNote(ctx, ch.fx.input, ch.inst, note[1], when, hold, 1);
           }
         }
       }
@@ -345,20 +351,39 @@
         if (a > 0.0007) { last = i; break; }
       }
       const minFrames = Math.min(rendered.length, Math.ceil(totalSec * sr));
-      const endFrames = Math.max(minFrames, Math.min(rendered.length, last + Math.ceil(0.09 * sr)));
+      let endFrames = Math.max(minFrames, Math.min(rendered.length, last + Math.ceil(0.09 * sr)));
       for (let i = 0; i < endFrames; i++) {
         const a = Math.max(Math.abs(L[i]), Math.abs(R[i]));
         if (a > peak) peak = a;
       }
+      // Optional fade for arrangements rendered by the offline engine (seconds).
+      const fo = song.fadeOut;
+      let fadeStart = NaN, fadeEnd = NaN;
+      if (fo && isFinite(fo.startSec) && isFinite(fo.endSec) && Number(fo.endSec) > Number(fo.startSec)) {
+        fadeStart = Number(fo.startSec);
+        fadeEnd = Number(fo.endSec);
+      }
+      if (isFinite(fadeEnd)) endFrames = Math.min(endFrames, Math.max(minFrames, Math.ceil(fadeEnd * sr)));
       const gain = peak > 0.95 ? 0.92 / peak : 1;
       const out = ctx.createBuffer(2, endFrames, sr);
       const oL = out.getChannelData(0);
       const oR = out.getChannelData(1);
+      let outPeak = 0;
       for (let i = 0; i < endFrames; i++) {
-        oL[i] = L[i] * gain;
-        oR[i] = R[i] * gain;
+        let g = gain;
+        if (isFinite(fadeStart)) {
+          const t = i / sr;
+          if (t >= fadeEnd) g = 0;
+          else if (t > fadeStart) g *= 1 - (t - fadeStart) / (fadeEnd - fadeStart);
+        }
+        const l = L[i] * g;
+        const r = R[i] * g;
+        oL[i] = l;
+        oR[i] = r;
+        const a = Math.max(Math.abs(l), Math.abs(r));
+        if (a > outPeak) outPeak = a;
       }
-      return { buffer: out, duration: endFrames / sr, peak: peak * gain };
+      return { buffer: out, duration: endFrames / sr, peak: outPeak };
     }
   }
 

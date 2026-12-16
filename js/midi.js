@@ -85,10 +85,11 @@
       if (!isDrum) melodicChannel = melodicChannel % 16;
       const events = [];
       const vel = isDrum ? 108 : 100;
-      const len = Math.max(1, Math.round(ticksPerStep * 0.92));
       track.notes.forEach(function (n) {
         const tick = Math.round(n[0] * ticksPerStep);
         const pitch = Math.max(0, Math.min(127, n[1]));
+        const hold = n.length > 2 && isFinite(Number(n[2])) && Number(n[2]) > 0 ? Number(n[2]) : 0.92;
+        const len = Math.max(1, Math.round(ticksPerStep * hold));
         events.push({ tick: tick, order: 2, data: [0x90 | channel, pitch, vel] });
         events.push({ tick: tick + len, order: 1, data: [0x80 | channel, pitch, 0] });
       });
